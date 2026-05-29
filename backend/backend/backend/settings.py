@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,10 +21,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ap7iz4-s6$5qz80q=f2**)fz6ykt$&e-mzd#i)fs7=%*2-&v(0'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-change-me-in-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'backend', '*']
 
@@ -145,22 +146,22 @@ EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-# Set these values - replace with your actual credentials
-EMAIL_HOST_USER = 'testresort99@gmail.com'  # Your Gmail address
-EMAIL_HOST_PASSWORD = 'eine mgpc ciop awkx'  # Gmail App Password (not regular password)
+# Load from environment variables (never commit real credentials!)
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 
 # Default sender email
-DEFAULT_FROM_EMAIL = 'Grand Hotel testresort99@gmail.com'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Grand Hotel <noreply@example.com>')
 
 # Staff email to receive booking notifications
-STAFF_NOTIFICATION_EMAIL = 'pratheekbadamane8@gmail.com'  # Change to actual staff email
+STAFF_NOTIFICATION_EMAIL = os.environ.get('STAFF_NOTIFICATION_EMAIL', '')
 
 # ==================== RAZORPAY SETTINGS ====================
 # Get these from https://dashboard.razorpay.com/app/keys
 # Use Test keys for development, Live keys for production
 
-RAZORPAY_KEY_ID = 'rzp_test_XXXXXXXXXXXX'  # Replace with your Key ID
-RAZORPAY_KEY_SECRET = 'XXXXXXXXXXXXXXXXXXXXXXXX'  # Replace with your Key Secret
+RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '')
+RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
 
 # Set to False in production
-RAZORPAY_TEST_MODE = True
+RAZORPAY_TEST_MODE = os.environ.get('RAZORPAY_TEST_MODE', 'True').lower() in ('true', '1', 'yes')
