@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Room {{ room.room_number }} - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📝 Book Room {{ room.room_number }}</h2>
+    
+    <div class="room-details" style="background: #2d2d2d; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>Room Details</h3>
+        <p><strong>Room Number:</strong> {{ room.room_number }}</p>
+        <p><strong>Type:</strong> {{ room.get_room_type_display }}</p>
+        <p><strong>AC Type:</strong> {{ room.get_ac_type_display }}</p>
+        <p><strong>Capacity:</strong> {{ room.capacity }} guests</p>
+        <p><strong>Price:</strong> ₹{{ room.price_per_night }}/night</p>
+        {% if room.description %}
+        <p><strong>Description:</strong> {{ room.description }}</p>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}" style="padding: 15px; margin-bottom: 20px; border-radius: 8px; {% if message.tags == 'success' %}background: #155724; color: #d4edda;{% elif message.tags == 'error' %}background: #721c24; color: #f8d7da;{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="post" class="booking-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="guest_name">Guest Name *</label>
+            <input type="text" name="guest_name" id="guest_name" required value="{{ request.POST.guest_name }}">
+        </div>
+        <div class="form-group">
+            <label for="guest_email">Email *</label>
+            <input type="email" name="guest_email" id="guest_email" required value="{{ request.POST.guest_email }}">
+        </div>
+        <div class="form-group">
+            <label for="guest_phone">Phone *</label>
+            <input type="tel" name="guest_phone" id="guest_phone" required value="{{ request.POST.guest_phone }}">
+        </div>
+        <div class="form-group">
+            <label for="check_in">Check-in Date *</label>
+            <input type="date" name="check_in" id="check_in" required value="{{ check_in }}">
+        </div>
+        <div class="form-group">
+            <label for="check_out">Check-out Date *</label>
+            <input type="date" name="check_out" id="check_out" required value="{{ check_out }}">
+        </div>
+        <div class="form-group" style="margin-top: 20px;">
+            <button type="submit" class="btn btn-success" style="width: 100%;">Confirm Booking</button>
+        </div>
+    </form>
+    
+    <a href="{% url 'available-rooms-page' %}" class="btn btn-secondary" style="margin-top: 10px; display: inline-block;">← Back to Available Rooms</a>
+</div>
+{% endblock %}

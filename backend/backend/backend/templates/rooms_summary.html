@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Room Summary - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📊 Room Summary</h2>
+    <div class="summary-grid">
+        <div class="summary-item">
+            <h3>{{ total_rooms }}</h3>
+            <p>Total Rooms</p>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);">
+            <h3>{{ available_rooms }}</h3>
+            <p>Available</p>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+            <h3>{{ booked_today }}</h3>
+            <p>Booked Today</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📋 Room Breakdown by Type</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Room Type</th>
+                <th>Total</th>
+                <th>Available</th>
+                <th>AC Rooms</th>
+                <th>Non-AC Rooms</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for type_name, data in room_breakdown.items %}
+            <tr>
+                <td><span class="badge badge-type">{{ type_name }}</span></td>
+                <td>{{ data.total }}</td>
+                <td><span class="badge badge-available">{{ data.available }}</span></td>
+                <td><span class="badge badge-ac">{{ data.ac }}</span></td>
+                <td><span class="badge badge-non-ac">{{ data.non_ac }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>🚪 All Rooms</h2>
+    {% if rooms %}
+    <div class="room-grid">
+        {% for room in rooms %}
+        <div class="room-card">
+            <h3>Room {{ room.room_number }}</h3>
+            <p>
+                <span class="badge badge-type">{{ room.get_room_type_display }}</span>
+                <span class="badge {% if room.ac_type == 'ac' %}badge-ac{% else %}badge-non-ac{% endif %}">
+                    {{ room.get_ac_type_display }}
+                </span>
+                <span class="badge {% if room.is_available %}badge-available{% else %}badge-booked{% endif %}">
+                    {% if room.is_available %}Available{% else %}Unavailable{% endif %}
+                </span>
+            </p>
+            <p>👥 Capacity: {{ room.capacity }} guests</p>
+            <p class="price">₹{{ room.price_per_night }}/night</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No rooms found. Add rooms through the <a href="/admin/">admin panel</a>.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

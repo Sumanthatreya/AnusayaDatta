@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Hotels - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🏨 All Hotels</h2>
+    {% if hotels %}
+    <div class="room-grid">
+        {% for hotel in hotels %}
+        <div class="room-card">
+            <h3>{{ hotel.name }}</h3>
+            <p>📍 {{ hotel.address }}</p>
+            {% if hotel.phone %}
+            <p>📞 {{ hotel.phone }}</p>
+            {% endif %}
+            {% if hotel.email %}
+            <p>📧 {{ hotel.email }}</p>
+            {% endif %}
+            <p style="margin-top: 10px;">
+                <strong>Total Rooms:</strong> {{ hotel.rooms.count }}
+            </p>
+            <a href="{% url 'hotel-detail' hotel.id %}" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">
+                View Details
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <strong>No hotels found.</strong> Add hotels through the <a href="/admin/">admin panel</a> to get started.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📊 Dashboard Overview</h2>
+    <div class="summary-grid">
+        <div class="summary-item">
+            <h3>{{ total_rooms }}</h3>
+            <p>Total Rooms</p>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);">
+            <h3>{{ available_rooms }}</h3>
+            <p>Available Rooms</p>
+        </div>
+        <div class="summary-item" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+            <h3>{{ booked_today }}</h3>
+            <p>Booked Today</p>
+        </div>
+        <div class="summary-item">
+            <h3>{{ active_bookings }}</h3>
+            <p>Active Bookings</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>📅 Recent Bookings</h2>
+    {% if recent_bookings %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Guest</th>
+                <th>Room</th>
+                <th>Type</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in recent_bookings %}
+            <tr>
+                <td>{{ booking.guest_name }}</td>
+                <td>Room {{ booking.room.room_number }}</td>
+                <td>
+                    <span class="badge badge-type">{{ booking.room.get_room_type_display }}</span>
+                    <span class="badge {% if booking.room.ac_type == 'ac' %}badge-ac{% else %}badge-non-ac{% endif %}">
+                        {{ booking.room.get_ac_type_display }}
+                    </span>
+                </td>
+                <td>{{ booking.check_in_date }}</td>
+                <td>{{ booking.check_out_date }}</td>
+                <td>
+                    <span class="badge {% if booking.status == 'confirmed' %}badge-available{% elif booking.status == 'pending' %}badge-type{% else %}badge-non-ac{% endif %}">
+                        {{ booking.get_status_display }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">
+        No recent bookings found.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

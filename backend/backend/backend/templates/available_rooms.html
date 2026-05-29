@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Rooms - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🔍 Search Available Rooms</h2>
+    <form method="get" class="filter-form">
+        <div class="form-group">
+            <label for="room_type">Room Type</label>
+            <select name="room_type" id="room_type">
+                <option value="">All Types</option>
+                <option value="executive" {% if request.GET.room_type == 'executive' %}selected{% endif %}>Executive</option>
+                <option value="deluxe" {% if request.GET.room_type == 'deluxe' %}selected{% endif %}>Deluxe</option>
+                <option value="standard" {% if request.GET.room_type == 'standard' %}selected{% endif %}>Standard</option>
+                <option value="suite" {% if request.GET.room_type == 'suite' %}selected{% endif %}>Suite</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="ac_type">AC Type</label>
+            <select name="ac_type" id="ac_type">
+                <option value="">All</option>
+                <option value="ac" {% if request.GET.ac_type == 'ac' %}selected{% endif %}>AC</option>
+                <option value="non_ac" {% if request.GET.ac_type == 'non_ac' %}selected{% endif %}>Non-AC</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="check_in">Check-in Date</label>
+            <input type="date" name="check_in" id="check_in" value="{{ request.GET.check_in }}">
+        </div>
+        <div class="form-group">
+            <label for="check_out">Check-out Date</label>
+            <input type="date" name="check_out" id="check_out" value="{{ request.GET.check_out }}">
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>✅ Available Rooms ({{ rooms|length }})</h2>
+    {% if rooms %}
+    <div class="room-grid">
+        {% for room in rooms %}
+        <div class="room-card">
+            <h3>🚪 Room {{ room.room_number }}</h3>
+            <p>
+                <span class="badge badge-type">{{ room.get_room_type_display }}</span>
+                <span class="badge {% if room.ac_type == 'ac' %}badge-ac{% else %}badge-non-ac{% endif %}">
+                    {{ room.get_ac_type_display }}
+                </span>
+            </p>
+            <p>👥 Capacity: {{ room.capacity }} guests</p>
+            <p class="price">₹{{ room.price_per_night }}/night</p>
+            {% if room.description %}
+            <p style="color: #888; font-size: 0.9rem;">{{ room.description }}</p>
+            {% endif %}
+            <a href="{% url 'book-room' room.id %}?check_in={{ request.GET.check_in }}&check_out={{ request.GET.check_out }}" class="btn btn-success" style="margin-top: 10px; width: 100%; display: block; text-align: center;">Book Now</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        No available rooms found matching your criteria. Try adjusting your filters.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
