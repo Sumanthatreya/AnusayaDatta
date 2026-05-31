@@ -12,6 +12,15 @@ from django.contrib.auth import authenticate, login, logout
 from .emails import send_booking_emails
 
 
+# ==================== Health Check ====================
+
+class HealthCheckView(View):
+    """Simple health check endpoint for container orchestration"""
+    
+    def get(self, request):
+        return JsonResponse({'status': 'healthy', 'service': 'hotel-backend'})
+
+
 # ==================== Authentication Views ====================
 
 @method_decorator(csrf_exempt, name='dispatch')

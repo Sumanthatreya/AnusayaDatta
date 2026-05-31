@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from .views import (
+    # Health check
+    HealthCheckView,
     # Template views
     dashboard_view,
     available_rooms_page,
@@ -78,4 +80,7 @@ urlpatterns = [
     
     # Contact endpoint
     path('api/contact/', ContactMessageView.as_view(), name='contact-message'),
+    
+    # Health check
+    path('api/health/', HealthCheckView.as_view(), name='health-check'),
 ]
