@@ -1,3 +1,14 @@
+# ============================================================
+# PRODUCTION DOCKER COMPOSE
+# ============================================================
+# FILES TO CHANGE BEFORE DEPLOYING TO EC2:
+#   1. docker-compose.prod.yml - Update domain in DJANGO_ALLOWED_HOSTS (this file)
+#   2. frontend/nginx.prod.conf - Update domain in server_name & ssl paths
+#   3. frontend/nginx.init.conf - Update domain in server_name
+#   4. setup-ssl.sh - Update DOMAIN and EMAIL variables
+#   5. .env - Create from .env.prod.example with real credentials
+# ============================================================
+
 version: '3.8'
 
 services:
@@ -10,7 +21,8 @@ services:
       # Core Django settings
       - DEBUG=False
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:?Secret key is required}
-      - DJANGO_ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # >>> CHANGE: Replace 'testproject.com' with your actual domain <<<
+      - DJANGO_ALLOWED_HOSTS=${ALLOWED_HOSTS:-testproject.com,www.testproject.com,localhost}
       - DATABASE_PATH=/app/data/db.sqlite3
       # Email settings
       - EMAIL_HOST_USER=${EMAIL_HOST_USER}
@@ -45,6 +57,10 @@ services:
     container_name: hotel-frontend
     ports:
       - "80:80"
+      - "443:443"
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
     depends_on:
       backend:
         condition: service_healthy
@@ -54,6 +70,16 @@ services:
         limits:
           cpus: '0.5'
           memory: 128M
+    networks:
+      - hotel-internal
+
+  certbot:
+    image: certbot/certbot
+    container_name: hotel-certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
       - hotel-internal
 
