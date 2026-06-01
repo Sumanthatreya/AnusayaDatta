@@ -1,40 +1,17 @@
 # ============================================================
-# PRODUCTION DOCKER COMPOSE
+# SIMPLE PRODUCTION DOCKER COMPOSE (Hobby Project)
 # ============================================================
-# FILES TO CHANGE BEFORE DEPLOYING TO EC2:
-#   1. docker-compose.prod.yml - Update domain in DJANGO_ALLOWED_HOSTS (this file)
-#   2. frontend/nginx.prod.conf - Update domain in server_name & ssl paths
-#   3. frontend/nginx.init.conf - Update domain in server_name
-#   4. setup-ssl.sh - Update DOMAIN and EMAIL variables
-#   5. .env - Create from .env.prod.example with real credentials
+# Just run: docker-compose -f docker-compose.prod.yml up -d --build
 # ============================================================
 
 version: '3.8'
 
 services:
   backend:
-    build:
-      context: ./backend/backend
-      dockerfile: Dockerfile.prod
+    build: ./backend/backend
     container_name: hotel-backend
-    environment:
-      # Core Django settings
-      - DEBUG=False
-      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:?Secret key is required}
-      # >>> CHANGE: Replace 'testproject.com' with your actual domain <<<
-      - DJANGO_ALLOWED_HOSTS=${ALLOWED_HOSTS:-testproject.com,www.testproject.com,localhost}
-      - DATABASE_PATH=/app/data/db.sqlite3
-      # Email settings
-      - EMAIL_HOST_USER=${EMAIL_HOST_USER}
-      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
-      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-Grand Hotel <noreply@example.com>}
-      - STAFF_NOTIFICATION_EMAIL=${STAFF_NOTIFICATION_EMAIL}
-      # Payment settings
-      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
-      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
-      - RAZORPAY_TEST_MODE=${RAZORPAY_TEST_MODE:-False}
     volumes:
-      - sqlite_data:/app/data
+      - sqlite_data:/app
     restart: always
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/')"]
@@ -42,44 +19,18 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
-    deploy:
-      resources:
-        limits:
-          cpus: '1'
-          memory: 512M
     networks:
       - hotel-internal
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile.prod
+    build: ./frontend
     container_name: hotel-frontend
     ports:
       - "80:80"
-      - "443:443"
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt:ro
-      - ./certbot/www:/var/www/certbot:ro
     depends_on:
       backend:
         condition: service_healthy
     restart: always
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 128M
-    networks:
-      - hotel-internal
-
-  certbot:
-    image: certbot/certbot
-    container_name: hotel-certbot
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
     networks:
       - hotel-internal
 

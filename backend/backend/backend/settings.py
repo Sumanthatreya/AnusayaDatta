@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
-import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,10 +20,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-change-me-in-production')
+SECRET_KEY = 'x*r0+)i-dwv@gw50xq=om49(az9en3i9kynjlyq@#7_m!erw*q'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
+DEBUG = True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'backend', '*']
 
@@ -77,13 +76,10 @@ WSGI_APPLICATION = 'backend.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
-# Use /app/data/ in production (Docker volume), fallback to local for development
-DB_PATH = os.environ.get('DATABASE_PATH', BASE_DIR / 'db.sqlite3')
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': DB_PATH,
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -149,22 +145,21 @@ EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 
-# Load from environment variables (never commit real credentials!)
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_HOST_USER = 'testresort99@gmail.com'
+EMAIL_HOST_PASSWORD = 'eine mgpc ciop awkx'
 
 # Default sender email
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Grand Hotel <noreply@example.com>')
+DEFAULT_FROM_EMAIL = 'Grand Hotel <testresort99@gmail.com>'
 
 # Staff email to receive booking notifications
-STAFF_NOTIFICATION_EMAIL = os.environ.get('STAFF_NOTIFICATION_EMAIL', '')
+STAFF_NOTIFICATION_EMAIL = 'pratheekbadamane8@gmail.com'
 
 # ==================== RAZORPAY SETTINGS ====================
 # Get these from https://dashboard.razorpay.com/app/keys
 # Use Test keys for development, Live keys for production
 
-RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '')
-RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
+RAZORPAY_KEY_ID = 'rzp_test_XXXXXXXXXXXX'
+RAZORPAY_KEY_SECRET = 'XXXXXXXXXXXXXXXXXXXXXXXX'
 
 # Set to False in production
-RAZORPAY_TEST_MODE = os.environ.get('RAZORPAY_TEST_MODE', 'True').lower() in ('true', '1', 'yes')
+RAZORPAY_TEST_MODE = True
