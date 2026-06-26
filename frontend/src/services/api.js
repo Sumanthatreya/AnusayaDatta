@@ -35,6 +35,11 @@ export const updateRoomPrice = async (price) => {
   return response.data;
 };
 
+export const updateRoomPriceById = async (roomId, price) => {
+  const response = await axios.post(`${API_URL}/admin/update-price/`, { room_id: roomId, price });
+  return response.data;
+};
+
 // ==================== ROOMS API ====================
 
 // Get booked rooms -- NEED TO USE IN ADMIN PANEL

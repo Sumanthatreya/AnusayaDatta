@@ -49,12 +49,14 @@ class CreateBookingOrderView(View):
         except json.JSONDecodeError:
             return JsonResponse({'success': False, 'message': 'Invalid JSON'}, status=400)
         
-        # Get booking details (simplified - no room_type/bed_count)
+        # Get booking details
         guest_name = data.get('guest_name')
         guest_email = data.get('guest_email')
         guest_phone = data.get('guest_phone')
         check_in = data.get('check_in')
         check_out = data.get('check_out')
+        room_type = data.get('room_type')  # Optional room type filter
+        capacity = data.get('capacity')    # Optional capacity filter (for Executive Family)
         
         # Validate required fields
         if not all([guest_name, guest_email, guest_phone, check_in, check_out]):
@@ -77,10 +79,18 @@ class CreateBookingOrderView(View):
         # Use transaction with row-level locking to prevent race conditions
         try:
             with transaction.atomic():
-                # Find any available room with lock
+                # Find available rooms with lock, filtered by room_type and capacity if provided
                 available_rooms = Room.objects.select_for_update().filter(
                     is_available=True
                 )
+                
+                # Apply room type filter if provided
+                if room_type:
+                    available_rooms = available_rooms.filter(room_type=room_type)
+                
+                # Apply capacity filter if provided (for Executive Family variants)
+                if capacity:
+                    available_rooms = available_rooms.filter(capacity=capacity)
                 
                 # Find a room that's not booked for the requested dates
                 assigned_room = None

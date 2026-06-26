@@ -20,6 +20,61 @@ function Rooms() {
     fetchAvailability();
   }, []);
 
+  // Room cards configuration - 4 main room types
+  // Executive Family has variants based on capacity (shown dynamically from API)
+  const ROOM_CARDS = [
+    {
+      type: 'executive',
+      label: 'Executive Room',
+      icon: '💼',
+      capacity: 4,
+      defaultPrice: 4000,
+      desc: 'Spacious Executive room with premium amenities, AC, WiFi & TV.',
+      img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80',
+    },
+    {
+      type: 'suite',
+      label: 'Suite Room',
+      icon: '👑',
+      capacity: 2,
+      defaultPrice: 3500,
+      desc: 'Premium suite room with luxurious furnishings, AC, attached bath, WiFi & TV.',
+      img: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80',
+    },
+    {
+      type: 'classic',
+      label: 'Classic Room',
+      icon: '🏨',
+      capacity: 2,
+      defaultPrice: 2500,
+      desc: 'Comfortable Classic room with AC, attached bathroom, WiFi & TV.',
+      img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&q=80',
+    },
+  ];
+
+  // Executive Family variants (rendered separately with different capacities)
+  const EXEC_FAMILY_BASE = {
+    type: 'executive_family',
+    icon: '👨‍👩‍👧‍👦',
+    desc: 'Executive Family room ideal for families, AC, WiFi & TV.',
+    img: 'https://images.unsplash.com/photo-1631049552057-403cdb8f0658?w=600&q=80',
+  };
+
+  // Get room data from API response
+  const getRoomType = (type, capacity = null) => {
+    if (!availability?.room_types) return null;
+    if (capacity) {
+      return availability.room_types.find((r) => r.room_type === type && r.capacity === capacity);
+    }
+    return availability.room_types.find((r) => r.room_type === type);
+  };
+
+  // Get all Executive Family variants from API
+  const getExecFamilyVariants = () => {
+    if (!availability?.room_types) return [];
+    return availability.room_types.filter((r) => r.room_type === 'executive_family');
+  };
+
   if (loading) {
     return (
       <main className="main-content">
@@ -46,72 +101,71 @@ function Rooms() {
     );
   }
 
+  const execFamilyVariants = getExecFamilyVariants();
+
   return (
     <main className="main-content">
       <section className="page-header">
         <h1>Our Rooms</h1>
-        <p>Experience comfort and luxury in our well-appointed AC rooms</p>
+        <p>Choose from our 4 room types — all AC with attached bathroom, WiFi & TV</p>
       </section>
 
       <section className="rooms-section">
         <div className="container">
-          {/* Single Room Type Display */}
-          <div className="room-showcase">
-            <div className="room-showcase-image">
-              <img 
-                src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&q=80" 
-                alt="AC Room"
-              />
-            </div>
-            <div className="room-showcase-details">
-              <h2>AC Room</h2>
-              <p className="room-description">
-                Our comfortable AC rooms are designed for your relaxation. Each room features 
-                modern amenities including air conditioning, attached bathroom, free WiFi, 
-                and cable TV. Perfect for both leisure and business travelers.
-              </p>
-              
-              <div className="room-amenities">
-                <h4>Room Amenities</h4>
-                <ul>
-                  <li>✓ Air Conditioning</li>
-                  <li>✓ Attached Bathroom</li>
-                  <li>✓ Free WiFi</li>
-                  <li>✓ LED TV with Cable</li>
-                  <li>✓ 24/7 Room Service</li>
-                  <li>✓ Daily Housekeeping</li>
-                  <li>✓ Hot Water</li>
-                  <li>✓ Complimentary Toiletries</li>
-                  <li>✓ Restaurant</li>
-                </ul>
-              </div>
-
-              <div className="room-pricing">
-                <div className="price-tag">
-                  <span className="price">₹{availability?.price_per_night || 2000}</span>
-                  <span className="per-night">/ night</span>
+          <div className="room-type-grid">
+            {/* Standard Room Cards */}
+            {ROOM_CARDS.map((card) => {
+              const r = getRoomType(card.type);
+              return (
+                <div className="room-card" key={card.type}>
+                  <img src={card.img} alt={card.label} />
+                  <div className="room-card-body">
+                    <h3>{card.icon} {card.label}</h3>
+                    <div className="room-meta">
+                      <span className="capacity-badge">👥 {r?.capacity || card.capacity} Guests</span>
+                    </div>
+                    <p>{card.desc}</p>
+                    <div className="room-price">
+                      <span className="price">₹{r?.price_per_night || card.defaultPrice}</span>
+                      <span className="per-night">/ night</span>
+                    </div>
+                    <div className="availability-status">
+                      {r?.available > 0
+                        ? <span className="available">✅ {r.available} room(s) available</span>
+                        : <span className="unavailable">❌ No rooms available</span>}
+                    </div>
+                    <Link to={`/booking?type=${card.type}`} className="btn-book-room">Book Now</Link>
+                  </div>
                 </div>
-                <div className="availability-status">
-                  {availability && availability.available_rooms > 0 ? (
-                    <>
-                      <span className="available">✅ Rooms Available</span>
-                      {availability.available_rooms <= 3 && (
-                        <span className="book-fast">🔥 Book Fast! Only few rooms left</span>
-                      )}
-                    </>
-                  ) : (
-                    <span className="unavailable">❌ No rooms available today</span>
-                  )}
+              );
+            })}
+
+            {/* Executive Family Room Variants */}
+            {execFamilyVariants.map((variant) => (
+              <div className="room-card executive-family-variant" key={`executive_family_${variant.capacity}`}>
+                <img src={EXEC_FAMILY_BASE.img} alt={`Executive Family ${variant.capacity} Guests`} />
+                <div className="room-card-body">
+                  <h3>{EXEC_FAMILY_BASE.icon} Executive Family Room</h3>
+                  <div className="room-meta">
+                    <span className="capacity-badge highlight">👥 {variant.capacity} Guests</span>
+                  </div>
+                  <p>{EXEC_FAMILY_BASE.desc}</p>
+                  <div className="room-price">
+                    <span className="price">₹{variant.price_per_night}</span>
+                    <span className="per-night">/ night</span>
+                  </div>
+                  <div className="availability-status">
+                    {variant.available > 0
+                      ? <span className="available">✅ {variant.available} room(s) available</span>
+                      : <span className="unavailable">❌ No rooms available</span>}
+                  </div>
+                  <Link to={`/booking?type=executive_family&capacity=${variant.capacity}`} className="btn-book-room">Book Now</Link>
                 </div>
               </div>
-
-              <Link to="/booking" className="btn-book-room btn-large">
-                Book Now
-              </Link>
-            </div>
+            ))}
           </div>
 
-          {/* Additional Info Cards */}
+          {/* Info Cards */}
           <div className="room-info-cards">
             <div className="info-card">
               <h3>🕐 Check-in / Check-out</h3>

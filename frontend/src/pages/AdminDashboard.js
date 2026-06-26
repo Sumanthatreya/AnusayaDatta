@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAdminDashboard, logout, updateRoomPrice } from "../services/api";
+import { getAdminDashboard, logout, updateRoomPrice, updateRoomPriceById } from "../services/api";
 
 function AdminDashboard({ user, onLogout }) {
   const navigate = useNavigate();
@@ -13,6 +13,9 @@ function AdminDashboard({ user, onLogout }) {
   const [newPrice, setNewPrice] = useState("");
   const [priceUpdateStatus, setPriceUpdateStatus] = useState(null);
   const [updatingPrice, setUpdatingPrice] = useState(false);
+  // Per-room inline price editing
+  const [editingRoomId, setEditingRoomId] = useState(null);
+  const [editingRoomPrice, setEditingRoomPrice] = useState("");
 
   useEffect(() => {
     fetchDashboardData();
@@ -62,7 +65,6 @@ function AdminDashboard({ user, onLogout }) {
       if (response.success) {
         setPriceUpdateStatus({ type: "success", message: response.message });
         setNewPrice("");
-        // Refresh data to show updated price
         fetchDashboardData();
       }
     } catch (err) {
@@ -70,6 +72,23 @@ function AdminDashboard({ user, onLogout }) {
       setPriceUpdateStatus({ type: "error", message });
     }
     setUpdatingPrice(false);
+  };
+
+  const handleRoomPriceEdit = (room) => {
+    setEditingRoomId(room.id);
+    setEditingRoomPrice(String(room.price_per_night));
+  };
+
+  const handleRoomPriceSave = async (roomId) => {
+    if (!editingRoomPrice || isNaN(editingRoomPrice) || parseFloat(editingRoomPrice) <= 0) return;
+    try {
+      await updateRoomPriceById(roomId, parseFloat(editingRoomPrice));
+      setEditingRoomId(null);
+      setEditingRoomPrice("");
+      fetchDashboardData();
+    } catch (err) {
+      alert("Failed to update room price");
+    }
   };
 
   if (loading) {
@@ -185,7 +204,7 @@ function AdminDashboard({ user, onLogout }) {
                   <tr>
                     <th>Room #</th>
                     <th>Type</th>
-                    <th>AC</th>
+                    <th>Beds</th>
                     <th>Price/Night</th>
                     <th>Status</th>
                     <th>Current Guest</th>
@@ -196,9 +215,27 @@ function AdminDashboard({ user, onLogout }) {
                   {data?.rooms?.map((room) => (
                     <tr key={room.id} className={room.status === "occupied" ? "row-occupied" : "row-available"}>
                       <td><strong>{room.room_number}</strong></td>
-                      <td>{room.room_type}</td>
-                      <td>{room.ac_type}</td>
-                      <td>₹{room.price_per_night}</td>
+                      <td><span className={`badge badge-${room.room_type}`}>{room.room_type_label || room.room_type}</span></td>
+                      <td>{room.bed_config_label || room.bed_config}</td>
+                      <td>
+                        {editingRoomId === room.id ? (
+                          <span style={{display:"flex",gap:"4px",alignItems:"center"}}>
+                            <input
+                              type="number"
+                              value={editingRoomPrice}
+                              onChange={(e) => setEditingRoomPrice(e.target.value)}
+                              style={{width:"80px",padding:"2px 4px"}}
+                              min="1"
+                            />
+                            <button onClick={() => handleRoomPriceSave(room.id)} className="btn-sm btn-success">✓</button>
+                            <button onClick={() => setEditingRoomId(null)} className="btn-sm btn-danger">✕</button>
+                          </span>
+                        ) : (
+                          <span style={{cursor:"pointer"}} onClick={() => handleRoomPriceEdit(room)} title="Click to edit">
+                            ₹{room.price_per_night} ✏️
+                          </span>
+                        )}
+                      </td>
                       <td>
                         <span className={`status-badge ${room.status}`}>
                           {room.status === "occupied" ? "Occupied" : "Available"}
@@ -263,14 +300,12 @@ function AdminDashboard({ user, onLogout }) {
               <h2>Hotel Settings</h2>
               
               <div className="settings-card">
-                <h3>💰 Room Pricing</h3>
-                <p className="current-price">
-                  Current Price: <strong>₹{data?.rooms?.[0]?.price_per_night || 2000}</strong> per night
-                </p>
+                <h3>💰 Bulk Pricing Update</h3>
+                <p className="settings-note">Update price for all rooms at once, or click ✏️ on any room in the Room Status tab to edit individually.</p>
                 
                 <form onSubmit={handlePriceUpdate} className="price-form">
                   <div className="form-group">
-                    <label htmlFor="newPrice">New Price (₹)</label>
+                    <label htmlFor="newPrice">New Price for All Rooms (₹)</label>
                     <input
                       type="number"
                       id="newPrice"
@@ -296,10 +331,6 @@ function AdminDashboard({ user, onLogout }) {
                     {updatingPrice ? "Updating..." : "Update Price for All Rooms"}
                   </button>
                 </form>
-                
-                <p className="settings-note">
-                  Note: This will update the price for all 16 AC rooms.
-                </p>
               </div>
             </div>
           )}

@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { getAvailability, createBookingOrder, verifyPayment, reportPaymentFailure } from "../services/api";
 
 function Booking() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Read room type and capacity from URL (e.g., /booking?type=executive_family&capacity=5)
+  const queryParams = new URLSearchParams(location.search);
+  const preselectedType = queryParams.get('type') || '';
+  const preselectedCapacity = queryParams.get('capacity') ? parseInt(queryParams.get('capacity')) : null;
 
   // State
   const [availability, setAvailability] = useState(null);
@@ -13,14 +19,46 @@ function Booking() {
   const [success, setSuccess] = useState(null);
   const [bookingResult, setBookingResult] = useState(null);
 
-  // Form data - simplified (no room type/bed count)
+  // Build initial room selection key for Executive Family variants
+  const getInitialRoomSelection = () => {
+    if (preselectedType === 'executive_family' && preselectedCapacity) {
+      return `executive_family_${preselectedCapacity}`;
+    }
+    return preselectedType;
+  };
+
   const [formData, setFormData] = useState({
     guest_name: "",
     guest_email: "",
     guest_phone: "",
     check_in: "",
-    check_out: ""
+    check_out: "",
+    room_selection: getInitialRoomSelection(),
   });
+
+  // Parse room selection to get room_type and capacity
+  const parseRoomSelection = (selection) => {
+    if (selection.startsWith('executive_family_')) {
+      const capacity = parseInt(selection.replace('executive_family_', ''));
+      return { room_type: 'executive_family', capacity };
+    }
+    return { room_type: selection, capacity: null };
+  };
+
+  // Get selected room info from availability data
+  const getSelectedRoomInfo = () => {
+    if (!availability?.room_types || !formData.room_selection) return null;
+    const { room_type, capacity } = parseRoomSelection(formData.room_selection);
+    
+    if (capacity) {
+      return availability.room_types.find(
+        (r) => r.room_type === room_type && r.capacity === capacity
+      );
+    }
+    return availability.room_types.find((r) => r.room_type === room_type);
+  };
+
+  const selectedRoomInfo = getSelectedRoomInfo();
 
   // Fetch availability on load
   useEffect(() => {
@@ -45,19 +83,13 @@ function Booking() {
 
   // Calculate total price
   const calculateTotal = () => {
-    if (!availability || !formData.check_in || !formData.check_out) return null;
-
+    if (!formData.check_in || !formData.check_out) return null;
+    const price = selectedRoomInfo?.price_per_night || 2000;
     const checkIn = new Date(formData.check_in);
     const checkOut = new Date(formData.check_out);
     const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
-
     if (nights <= 0) return null;
-
-    return {
-      nights: nights,
-      pricePerNight: availability.price_per_night,
-      total: nights * availability.price_per_night
-    };
+    return { nights, pricePerNight: price, total: nights * price };
   };
 
   // Handle form submit - Create order and open Razorpay checkout
@@ -74,9 +106,22 @@ function Booking() {
       return;
     }
 
+    // Parse room selection to get room_type and capacity
+    const { room_type, capacity } = parseRoomSelection(formData.room_selection);
+
     try {
-      // Create booking order
-      const orderResponse = await createBookingOrder(formData);
+      // Create booking order with room_type and capacity
+      const bookingData = {
+        guest_name: formData.guest_name,
+        guest_email: formData.guest_email,
+        guest_phone: formData.guest_phone,
+        check_in: formData.check_in,
+        check_out: formData.check_out,
+        room_type: room_type,
+        capacity: capacity,
+      };
+      
+      const orderResponse = await createBookingOrder(bookingData);
       
       if (!orderResponse.success) {
         setError(orderResponse.message || "Failed to create order");
@@ -116,7 +161,8 @@ function Booking() {
                 guest_email: "",
                 guest_phone: "",
                 check_in: "",
-                check_out: ""
+                check_out: "",
+                room_selection: "",
               });
             } else {
               setError(verifyResponse.message || "Payment verification failed");
@@ -169,7 +215,7 @@ function Booking() {
     <main className="main-content">
       <section className="page-header">
         <h1>Book a Room</h1>
-        <p>Fill in your details and we'll assign an available AC room for you</p>
+        <p>Select your preferred room type and bed count, and we'll assign an available room</p>
       </section>
 
       <section className="booking-section">
@@ -207,7 +253,36 @@ function Booking() {
               {/* Show form only if no success */}
               {!success && (
                 <form onSubmit={handleSubmit} className="booking-form">
-                  {/* Guest Name */}
+
+                  {/* Room Type & Bed Count */}
+                  <div className="form-group">
+                    <label htmlFor="room_selection">Room Type *</label>
+                    <select
+                      id="room_selection"
+                      name="room_selection"
+                      value={formData.room_selection}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="">Select room type</option>
+                      <option value="executive">💼 Executive Room – 4 Guests</option>
+                      <option value="suite">👑 Suite Room – 2 Guests</option>
+                      <option value="classic">🏨 Classic Room – 2 Guests</option>
+                      <optgroup label="👨‍👩‍👧‍👦 Executive Family Room">
+                        <option value="executive_family_3">3 Guests – ₹4500/night</option>
+                        <option value="executive_family_4">4 Guests – ₹5000/night</option>
+                        <option value="executive_family_5">5 Guests – ₹5500/night</option>
+                      </optgroup>
+                    </select>
+                  </div>
+
+                  {/* Show availability & price for selected type */}
+                  {selectedRoomInfo && (
+                    <div className="alert info" style={{marginBottom:"1rem"}}>
+                      <strong>{selectedRoomInfo.room_type_label}</strong>:
+                      ₹{selectedRoomInfo.price_per_night}/night · {selectedRoomInfo.available} room(s) available
+                    </div>
+                  )}
                   <div className="form-group">
                     <label htmlFor="guest_name">Full Name *</label>
                     <input

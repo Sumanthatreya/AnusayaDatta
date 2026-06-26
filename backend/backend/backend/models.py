@@ -2,18 +2,31 @@ from django.db import models
 
 
 class Room(models.Model):
-    """Simple room model - 16 AC rooms only"""
-    
+    """Hotel rooms - 12 rooms total"""
+
+    SUITE = 'suite'
+    CLASSIC = 'classic'
+    EXECUTIVE = 'executive'
+    EXECUTIVE_FAMILY = 'executive_family'
+
+    ROOM_TYPE_CHOICES = [
+        (SUITE, 'Suite Room'),
+        (CLASSIC, 'Classic Room'),
+        (EXECUTIVE, 'Executive Room'),
+        (EXECUTIVE_FAMILY, 'Executive Family Room'),
+    ]
+
     room_number = models.CharField(max_length=10, unique=True)
-    price_per_night = models.DecimalField(max_digits=10, decimal_places=2, default=2000)
-    capacity = models.PositiveIntegerField(default=2)
+    room_type = models.CharField(max_length=30, choices=ROOM_TYPE_CHOICES, default=CLASSIC)
+    capacity = models.PositiveIntegerField(default=2, help_text='Maximum number of persons')
+    price_per_night = models.DecimalField(max_digits=10, decimal_places=2, default=2500)
     is_available = models.BooleanField(default=True)
     description = models.TextField(blank=True, default='AC Room with attached bathroom')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Room {self.room_number}"
+        return f"Room {self.room_number} ({self.get_room_type_display()} - {self.capacity} persons)"
 
 
 class Booking(models.Model):

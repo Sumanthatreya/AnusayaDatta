@@ -249,39 +249,67 @@ def book_room_page(request, room_id):
 # ==================== API Views ====================
 
 class RoomAvailabilitySummaryView(View):
-    """Get availability summary for the hotel's 16 AC rooms"""
+    """Get availability summary grouped by room type and bed count"""
     def get(self, request):
-        # Get dates from query params (optional)
         check_in = request.GET.get('check_in')
         check_out = request.GET.get('check_out')
-        
-        # Default to today if no dates provided
+
         if check_in and check_out:
             check_in_date = datetime.strptime(check_in, '%Y-%m-%d').date()
             check_out_date = datetime.strptime(check_out, '%Y-%m-%d').date()
         else:
             check_in_date = timezone.now().date()
             check_out_date = check_in_date
-        
-        # Get room IDs that have overlapping bookings
+
         booked_room_ids = Booking.objects.filter(
             status__in=[Booking.CONFIRMED, Booking.PENDING],
             check_in_date__lt=check_out_date,
             check_out_date__gt=check_in_date
         ).values_list('room_id', flat=True)
-        
+
+        # Build breakdown by room type
+        # For Executive Family, group by capacity to show different variants
+        room_types = []
+        for rtype, rtype_label in Room.ROOM_TYPE_CHOICES:
+            qs = Room.objects.filter(room_type=rtype, is_available=True)
+            if not qs.exists():
+                continue
+            
+            if rtype == Room.EXECUTIVE_FAMILY:
+                # Group Executive Family rooms by capacity
+                capacities = qs.values_list('capacity', flat=True).distinct()
+                for cap in sorted(capacities):
+                    cap_qs = qs.filter(capacity=cap)
+                    available = cap_qs.exclude(id__in=booked_room_ids).count()
+                    sample = cap_qs.first()
+                    room_types.append({
+                        'room_type': rtype,
+                        'room_type_label': f'{rtype_label} ({cap} Guests)',
+                        'capacity': cap,
+                        'total': cap_qs.count(),
+                        'available': available,
+                        'price_per_night': float(sample.price_per_night) if sample else 0,
+                    })
+            else:
+                available = qs.exclude(id__in=booked_room_ids).count()
+                sample = qs.first()
+                room_types.append({
+                    'room_type': rtype,
+                    'room_type_label': rtype_label,
+                    'capacity': sample.capacity if sample else 0,
+                    'total': qs.count(),
+                    'available': available,
+                    'price_per_night': float(sample.price_per_night) if sample else 0,
+                })
+
         total_rooms = Room.objects.filter(is_available=True).count()
         available_count = Room.objects.filter(is_available=True).exclude(id__in=booked_room_ids).count()
-        
-        # Get price (all rooms same price)
-        room = Room.objects.first()
-        price = float(room.price_per_night) if room else 2000
-        
+
         return JsonResponse({
             'success': True,
             'total_rooms': total_rooms,
             'available_rooms': available_count,
-            'price_per_night': price,
+            'room_types': room_types,
             'check_in': check_in,
             'check_out': check_out
         })
@@ -317,21 +345,25 @@ class AutoAssignBookingView(View):
         if check_in_date >= check_out_date:
             return JsonResponse({'success': False, 'message': 'Check-out must be after check-in'}, status=400)
         
-        # Find any available room
+        # Get optional room type and capacity filter
+        room_type = data.get('room_type')
+        capacity = data.get('capacity')  # For Executive Family variants
+
         available_rooms = Room.objects.filter(is_available=True)
-                
-        # Find a room that's not booked for the requested dates
+        if room_type:
+            available_rooms = available_rooms.filter(room_type=room_type)
+        if capacity:
+            available_rooms = available_rooms.filter(capacity=capacity)
+
+        # Find a room not booked for the requested dates
         assigned_room = None
-        
         for room in available_rooms:
-            # Check for overlapping bookings
             overlapping = Booking.objects.filter(
                 room=room,
                 status__in=[Booking.CONFIRMED, Booking.PENDING],
                 check_in_date__lt=check_out_date,
                 check_out_date__gt=check_in_date
             ).exists()
-            
             if not overlapping:
                 assigned_room = room
                 break
@@ -441,6 +473,10 @@ class BookedRoomsView(View):
                 'booking_id': booking.id,
                 'room_id': booking.room.id,
                 'room_number': booking.room.room_number,
+                'room_type': booking.room.room_type,
+                'room_type_label': booking.room.get_room_type_display(),
+                'bed_config': booking.room.bed_config,
+                'bed_config_label': booking.room.get_bed_config_display(),
                 'guest_name': booking.guest_name,
                 'guest_email': booking.guest_email,
                 'guest_phone': booking.guest_phone,
@@ -516,17 +552,12 @@ class RoomsSummaryView(View):
             id__in=booked_room_ids
         ).count()
         
-        # Get price (all rooms same price)
-        first_room = Room.objects.first()
-        price = float(first_room.price_per_night) if first_room else 2000
-        
         return JsonResponse({
             'status': 'success',
             'summary': {
                 'total_rooms': total_rooms,
                 'available_rooms': available_rooms,
                 'booked_rooms': currently_booked,
-                'price_per_night': price,
             }
         })
 
@@ -562,6 +593,10 @@ class AdminDashboardView(View):
             rooms_data.append({
                 'id': room.id,
                 'room_number': room.room_number,
+                'room_type': room.room_type,
+                'room_type_label': room.get_room_type_display(),
+                'bed_config': room.bed_config,
+                'bed_config_label': room.get_bed_config_display(),
                 'price_per_night': float(room.price_per_night),
                 'is_available': room.is_available,
                 'status': 'occupied' if current_booking else 'available',
@@ -706,24 +741,38 @@ class UpdateRoomPriceView(View):
             return JsonResponse({'success': False, 'message': 'Invalid JSON'}, status=400)
         
         new_price = data.get('price')
-        
-        # Validate price
+        room_id = data.get('room_id')  # Optional - if provided, update single room
+
         if new_price is None:
             return JsonResponse({'success': False, 'message': 'Price is required'}, status=400)
-        
+
         try:
             new_price = float(new_price)
             if new_price <= 0:
                 raise ValueError("Price must be positive")
         except (ValueError, TypeError):
             return JsonResponse({'success': False, 'message': 'Invalid price value'}, status=400)
-        
-        # Update all rooms to the new price
-        updated_count = Room.objects.all().update(price_per_night=new_price)
-        
-        return JsonResponse({
-            'success': True,
-            'message': f'Price updated to ₹{new_price} for all {updated_count} rooms',
-            'new_price': new_price,
-            'updated_rooms': updated_count
-        })
+
+        if room_id:
+            # Update a single room's price
+            try:
+                room = Room.objects.get(id=room_id)
+                room.price_per_night = new_price
+                room.save()
+                return JsonResponse({
+                    'success': True,
+                    'message': f'Price updated to ₹{new_price} for Room {room.room_number}',
+                    'new_price': new_price,
+                    'room_number': room.room_number,
+                })
+            except Room.DoesNotExist:
+                return JsonResponse({'success': False, 'message': 'Room not found'}, status=404)
+        else:
+            # Update all rooms
+            updated_count = Room.objects.all().update(price_per_night=new_price)
+            return JsonResponse({
+                'success': True,
+                'message': f'Price updated to ₹{new_price} for all {updated_count} rooms',
+                'new_price': new_price,
+                'updated_rooms': updated_count
+            })
