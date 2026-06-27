@@ -47,9 +47,7 @@
                     <strong>Room {{ booking.room.room_number }}</strong><br>
                     <small>
                         <span class="badge badge-type">{{ booking.room.get_room_type_display }}</span>
-                        <span class="badge {% if booking.room.ac_type == 'ac' %}badge-ac{% else %}badge-non-ac{% endif %}">
-                            {{ booking.room.get_ac_type_display }}
-                        </span>
+                        <span class="badge badge-ac">AC</span>
                     </small>
                 </td>
                 <td>

@@ -60,11 +60,19 @@ function Booking() {
 
   const selectedRoomInfo = getSelectedRoomInfo();
 
-  // Fetch availability on load
+  // Fetch availability on load, and re-fetch whenever the selected
+  // check-in/check-out dates change so room counts reflect existing bookings
+  // for the exact stay window.
   useEffect(() => {
+    const { check_in, check_out } = formData;
+    const hasValidRange =
+      check_in && check_out && new Date(check_out) > new Date(check_in);
+
     const fetchAvailability = async () => {
       try {
-        const data = await getAvailability();
+        const data = hasValidRange
+          ? await getAvailability(check_in, check_out)
+          : await getAvailability();
         setAvailability(data);
       } catch (err) {
         console.error("Error fetching availability:", err);
@@ -72,7 +80,7 @@ function Booking() {
       setLoading(false);
     };
     fetchAvailability();
-  }, []);
+  }, [formData.check_in, formData.check_out]);
 
   // Handle input change
   const handleChange = (e) => {
@@ -241,8 +249,11 @@ function Booking() {
                       <p><strong>Payment ID:</strong> {bookingResult.payment_id}</p>
                     )}
                   </div>
-                  <p style={{marginTop: "1rem", fontSize: "0.9rem", color: "rgba(255,255,255,0.8)"}}>
-                    A confirmation email has been sent to your email address.
+                  <p style={{marginTop: "1rem", fontSize: "0.9rem"}}>
+                    A confirmation email has been sent to <strong>{formData.guest_email || "your email address"}</strong>.
+                  </p>
+                  <p style={{marginTop: "0.5rem", fontSize: "0.85rem"}}>
+                    📬 Don't see it in your inbox? Please check your <strong>Promotions</strong>, <strong>Updates</strong>, or <strong>Spam</strong> folder.
                   </p>
                   <button onClick={() => navigate("/")} className="btn-primary" style={{marginTop: "1rem"}}>
                     Back to Home

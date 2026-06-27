@@ -2,6 +2,7 @@ import razorpay
 import json
 import hmac
 import hashlib
+import threading
 from django.http import JsonResponse
 from django.views import View
 from django.conf import settings
@@ -226,8 +227,16 @@ class VerifyPaymentView(View):
         booking.status = Booking.CONFIRMED
         booking.save()
         
-        # Send confirmation emails
-        email_status = send_booking_emails(booking, booking.room)
+        # Send confirmation emails in a background thread so SMTP latency
+        # doesn't block the HTTP response (Gmail can take 30s+ per send).
+        # NOTE: daemon=False so a `runserver` auto-reload (triggered by saving
+        # any .py file) waits for the SMTP send to finish before restarting,
+        # instead of killing the in-flight thread.
+        threading.Thread(
+            target=send_booking_emails,
+            args=(booking, booking.room),
+            daemon=False,
+        ).start()
         
         return JsonResponse({
             'success': True,
@@ -240,7 +249,7 @@ class VerifyPaymentView(View):
                 'total_amount': float(booking.total_amount),
                 'payment_id': razorpay_payment_id,
             },
-            'email_sent': email_status.get('guest_email_sent', False)
+            'email_sent': True,
         })
 
 

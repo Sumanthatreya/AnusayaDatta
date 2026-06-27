@@ -17,14 +17,6 @@
             </select>
         </div>
         <div class="form-group">
-            <label for="ac_type">AC Type</label>
-            <select name="ac_type" id="ac_type">
-                <option value="">All</option>
-                <option value="ac" {% if request.GET.ac_type == 'ac' %}selected{% endif %}>AC</option>
-                <option value="non_ac" {% if request.GET.ac_type == 'non_ac' %}selected{% endif %}>Non-AC</option>
-            </select>
-        </div>
-        <div class="form-group">
             <label for="check_in">Check-in Date</label>
             <input type="date" name="check_in" id="check_in" value="{{ request.GET.check_in }}">
         </div>
@@ -47,9 +39,7 @@
             <h3>🚪 Room {{ room.room_number }}</h3>
             <p>
                 <span class="badge badge-type">{{ room.get_room_type_display }}</span>
-                <span class="badge {% if room.ac_type == 'ac' %}badge-ac{% else %}badge-non-ac{% endif %}">
-                    {{ room.get_ac_type_display }}
-                </span>
+                <span class="badge badge-ac">AC</span>
             </p>
             <p>👥 Capacity: {{ room.capacity }} guests</p>
             <p class="price">₹{{ room.price_per_night }}/night</p>

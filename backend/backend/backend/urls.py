@@ -39,6 +39,7 @@ from .views import (
     AdminDashboardView,
     ContactMessageView,
     UpdateRoomPriceView,
+    CompletePastBookingsView,
 )
 from .payments import (
     CreateBookingOrderView,
@@ -72,6 +73,7 @@ urlpatterns = [
     # Admin endpoints
     path('api/admin/dashboard/', AdminDashboardView.as_view(), name='admin-dashboard'),
     path('api/admin/update-price/', UpdateRoomPriceView.as_view(), name='update-price'),
+    path('api/admin/complete-past-bookings/', CompletePastBookingsView.as_view(), name='complete-past-bookings'),
     
     # Payment endpoints
     path('api/payment/create-order/', CreateBookingOrderView.as_view(), name='create-order'),

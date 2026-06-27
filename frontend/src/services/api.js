@@ -40,6 +40,20 @@ export const updateRoomPriceById = async (roomId, price) => {
   return response.data;
 };
 
+export const updateRoomPriceByType = async (roomType, price, capacity = null) => {
+  const payload = { room_type: roomType, price };
+  if (capacity !== null && capacity !== "" && capacity !== undefined) {
+    payload.capacity = capacity;
+  }
+  const response = await axios.post(`${API_URL}/admin/update-price/`, payload);
+  return response.data;
+};
+
+export const completePastBookings = async () => {
+  const response = await axios.post(`${API_URL}/admin/complete-past-bookings/`);
+  return response.data;
+};
+
 // ==================== ROOMS API ====================
 
 // Get booked rooms -- NEED TO USE IN ADMIN PANEL
@@ -106,7 +120,6 @@ export const getAvailableRooms = async (filters = {}) => {
   const params = new URLSearchParams();
   
   if (filters.room_type) params.append("room_type", filters.room_type);
-  if (filters.ac_type) params.append("ac_type", filters.ac_type);
   if (filters.check_in) params.append("check_in", filters.check_in);
   if (filters.check_out) params.append("check_out", filters.check_out);
 

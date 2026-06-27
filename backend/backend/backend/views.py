@@ -109,7 +109,7 @@ def dashboard_view(request):
 def available_rooms_page(request):
     """Page to view and filter available rooms"""
     room_type = request.GET.get('room_type')
-    bed_count = request.GET.get('bed_count')
+    capacity = request.GET.get('capacity')
     check_in = request.GET.get('check_in')
     check_out = request.GET.get('check_out')
     
@@ -117,8 +117,8 @@ def available_rooms_page(request):
     
     if room_type:
         rooms = rooms.filter(room_type=room_type)
-    if bed_count:
-        rooms = rooms.filter(bed_count=bed_count)
+    if capacity:
+        rooms = rooms.filter(capacity=capacity)
     
     if check_in and check_out:
         check_in_date = datetime.strptime(check_in, '%Y-%m-%d').date()
@@ -176,9 +176,9 @@ def rooms_summary_page(request):
         room_breakdown[display_name] = {
             'total': type_rooms.count(),
             'available': type_rooms.filter(is_available=True).count(),
-            '3_bed': type_rooms.filter(bed_count=Room.THREE_BED).count(),
-            '4_bed': type_rooms.filter(bed_count=Room.FOUR_BED).count(),
-            '5_bed': type_rooms.filter(bed_count=Room.FIVE_BED).count(),
+            'capacities': list(
+                type_rooms.values_list('capacity', flat=True).distinct().order_by('capacity')
+            ),
         }
     
     context = {
@@ -475,8 +475,7 @@ class BookedRoomsView(View):
                 'room_number': booking.room.room_number,
                 'room_type': booking.room.room_type,
                 'room_type_label': booking.room.get_room_type_display(),
-                'bed_config': booking.room.bed_config,
-                'bed_config_label': booking.room.get_bed_config_display(),
+                'capacity': booking.room.capacity,
                 'guest_name': booking.guest_name,
                 'guest_email': booking.guest_email,
                 'guest_phone': booking.guest_phone,
@@ -595,8 +594,7 @@ class AdminDashboardView(View):
                 'room_number': room.room_number,
                 'room_type': room.room_type,
                 'room_type_label': room.get_room_type_display(),
-                'bed_config': room.bed_config,
-                'bed_config_label': room.get_bed_config_display(),
+                'capacity': room.capacity,
                 'price_per_night': float(room.price_per_night),
                 'is_available': room.is_available,
                 'status': 'occupied' if current_booking else 'available',
@@ -618,9 +616,13 @@ class AdminDashboardView(View):
                 } for b in upcoming_bookings]
             })
         
-        # Get all active bookings
+        # Get all active bookings (still upcoming or in-progress today).
+        # Past bookings (check-out already passed) are excluded so the admin
+        # list reflects what's actually live; the `complete_past_bookings`
+        # management command will flip them to COMPLETED.
         active_bookings = Booking.objects.filter(
-            status__in=[Booking.CONFIRMED, Booking.PENDING]
+            status__in=[Booking.CONFIRMED, Booking.PENDING],
+            check_out_date__gt=today,
         ).select_related('room').order_by('check_in_date')
         
         bookings_data = [{
@@ -741,7 +743,9 @@ class UpdateRoomPriceView(View):
             return JsonResponse({'success': False, 'message': 'Invalid JSON'}, status=400)
         
         new_price = data.get('price')
-        room_id = data.get('room_id')  # Optional - if provided, update single room
+        room_id = data.get('room_id')        # Optional - update a single room
+        room_type = data.get('room_type')    # Optional - update all rooms of a type
+        capacity = data.get('capacity')      # Optional - narrow room_type by capacity (e.g. Executive Family 5-guest)
 
         if new_price is None:
             return JsonResponse({'success': False, 'message': 'Price is required'}, status=400)
@@ -767,6 +771,40 @@ class UpdateRoomPriceView(View):
                 })
             except Room.DoesNotExist:
                 return JsonResponse({'success': False, 'message': 'Room not found'}, status=404)
+        elif room_type:
+            # Update all rooms of a given category (optionally narrowed by capacity)
+            valid_types = {choice[0] for choice in Room.ROOM_TYPE_CHOICES}
+            if room_type not in valid_types:
+                return JsonResponse({'success': False, 'message': 'Invalid room_type'}, status=400)
+
+            qs = Room.objects.filter(room_type=room_type)
+            scope_label = dict(Room.ROOM_TYPE_CHOICES)[room_type]
+
+            if capacity is not None:
+                try:
+                    capacity_int = int(capacity)
+                    if capacity_int <= 0:
+                        raise ValueError
+                except (ValueError, TypeError):
+                    return JsonResponse({'success': False, 'message': 'Invalid capacity'}, status=400)
+                qs = qs.filter(capacity=capacity_int)
+                scope_label = f'{scope_label} ({capacity_int} guests)'
+
+            updated_count = qs.update(price_per_night=new_price)
+            if updated_count == 0:
+                return JsonResponse({
+                    'success': False,
+                    'message': f'No rooms matched for {scope_label}',
+                }, status=404)
+
+            return JsonResponse({
+                'success': True,
+                'message': f'Price updated to ₹{new_price} for {updated_count} {scope_label} room(s)',
+                'new_price': new_price,
+                'updated_rooms': updated_count,
+                'room_type': room_type,
+                'capacity': capacity,
+            })
         else:
             # Update all rooms
             updated_count = Room.objects.all().update(price_per_night=new_price)
@@ -776,3 +814,33 @@ class UpdateRoomPriceView(View):
                 'new_price': new_price,
                 'updated_rooms': updated_count
             })
+
+
+# ==================== Complete Past Bookings View ====================
+@method_decorator(csrf_exempt, name='dispatch')
+class CompletePastBookingsView(View):
+    """Mark CONFIRMED bookings whose check-out has passed as COMPLETED.
+
+    Same logic as the `complete_past_bookings` management command, exposed so
+    the admin UI can trigger it on demand.
+    """
+
+    def post(self, request):
+        if not request.user.is_authenticated or not (request.user.is_superuser or request.user.is_staff):
+            return JsonResponse({'success': False, 'message': 'Unauthorized'}, status=401)
+
+        today = timezone.now().date()
+        past_bookings = Booking.objects.filter(
+            status=Booking.CONFIRMED,
+            check_out_date__lte=today,
+        )
+        updated = past_bookings.update(status=Booking.COMPLETED)
+
+        return JsonResponse({
+            'success': True,
+            'message': (
+                f'Marked {updated} past booking(s) as completed.'
+                if updated else 'No past bookings to complete.'
+            ),
+            'updated': updated,
+        })

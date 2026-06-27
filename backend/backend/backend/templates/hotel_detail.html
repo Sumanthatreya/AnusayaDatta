@@ -70,9 +70,7 @@
             <h3>Room {{ room.room_number }}</h3>
             <p>
                 <span class="badge badge-type">{{ room.get_room_type_display }}</span>
-                <span class="badge {% if room.ac_type == 'ac' %}badge-ac{% else %}badge-non-ac{% endif %}">
-                    {{ room.get_ac_type_display }}
-                </span>
+                <span class="badge badge-ac">AC</span>
                 <span class="badge {% if room.is_available %}badge-available{% else %}badge-booked{% endif %}">
                     {% if room.is_available %}Available{% else %}Unavailable{% endif %}
                 </span>

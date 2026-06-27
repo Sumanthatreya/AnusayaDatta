@@ -10,7 +10,6 @@
         <h3>Room Details</h3>
         <p><strong>Room Number:</strong> {{ room.room_number }}</p>
         <p><strong>Type:</strong> {{ room.get_room_type_display }}</p>
-        <p><strong>AC Type:</strong> {{ room.get_ac_type_display }}</p>
         <p><strong>Capacity:</strong> {{ room.capacity }} guests</p>
         <p><strong>Price:</strong> ₹{{ room.price_per_night }}/night</p>
         {% if room.description %}
