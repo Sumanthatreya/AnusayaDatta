@@ -64,7 +64,7 @@ function Contact() {
                   <span className="contact-icon">📞</span>
                   <div>
                     <h4>Phone</h4>
-                    <p>+91 9036838482<br />+91 11 2345 6789</p>
+                    <p>+91 9036838482</p>
                   </div>
                 </div>
                 <div className="contact-item">
