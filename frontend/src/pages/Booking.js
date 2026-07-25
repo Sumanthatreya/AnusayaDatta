@@ -142,7 +142,7 @@ function Booking() {
         key: orderResponse.key_id,
         amount: orderResponse.amount,
         currency: orderResponse.currency,
-        name: "Grand Hotel",
+        name: "Anusaya Datta",
         description: `AC Room - ${orderResponse.booking_details.nights} night(s)`,
         order_id: orderResponse.order_id,
         prefill: orderResponse.prefill,
@@ -418,8 +418,8 @@ function Booking() {
 
               <div className="info-card">
                 <h3>📞 Need Help?</h3>
-                <p>Call: +91 98765 43210</p>
-                <p>Email: bookings@grandhotel.com</p>
+                <p>Call: +91 9036838482</p>
+                <p>Email: newanusayadattalodge@gmail.com</p>
               </div>
             </div>
           </div>

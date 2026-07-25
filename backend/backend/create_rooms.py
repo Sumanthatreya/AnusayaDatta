@@ -9,8 +9,8 @@ from backend.models import Room
 
 # ── Create staff user ──────────────────────────────────────────────
 STAFF_USERNAME = 'admin'
-STAFF_PASSWORD = 'hotel@2024'
-STAFF_EMAIL    = 'admin@grandhotel.com'
+STAFF_PASSWORD = 'anusuyadatta@2024'
+STAFF_EMAIL    = 'newanusayadattalodge@gmail.com'
 
 user, created = User.objects.get_or_create(username=STAFF_USERNAME)
 user.set_password(STAFF_PASSWORD)

@@ -8,12 +8,12 @@ logger = logging.getLogger(__name__)
 
 def send_booking_confirmation_to_guest(booking, room):
     """Send booking confirmation email to the guest"""
-    subject = f'Booking Confirmed - Grand Hotel (#{booking.id})'
+    subject = f'Booking Confirmed - Anusaya Datta (#{booking.id})'
     
     message = f"""
 Dear {booking.guest_name},
 
-Thank you for choosing Grand Hotel! Your booking has been confirmed.
+Thank you for choosing Anusaya Datta! Your booking has been confirmed.
 
 BOOKING DETAILS:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -39,7 +39,7 @@ IMPORTANT INFORMATION:
 We look forward to welcoming you!
 
 Best regards,
-Grand Hotel Team
+Anusaya Datta Team
     """
     
     try:
@@ -58,7 +58,7 @@ Grand Hotel Team
 
 
 def send_booking_notification_to_staff(booking, room):
-    """Send booking notification email to hotel staff"""
+    """Send booking notification email to anusuyadatta staff"""
     subject = f'New Booking Alert - Room {room.room_number} (#{booking.id})'
     
     message = f"""
@@ -87,7 +87,7 @@ GUEST INFORMATION:
 STATUS: {booking.status.upper()}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-This is an automated notification from Grand Hotel Booking System.
+This is an automated notification from Anusaya Datta Booking System.
     """
     
     try:

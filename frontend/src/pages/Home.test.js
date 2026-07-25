@@ -18,9 +18,9 @@ const renderWithRouter = (component) => {
 };
 
 describe('Home Page', () => {
-  test('renders hero section with hotel name', () => {
+  test('renders hero section with Anasuya Datta name', () => {
     renderWithRouter(<Home />);
-    expect(screen.getByText(/Grand Hotel|Anusooya Datta/i)).toBeInTheDocument();
+    expect(screen.getByText(/Anasuya Datta/i)).toBeInTheDocument();
   });
 
   test('renders navigation buttons', () => {
@@ -31,7 +31,7 @@ describe('Home Page', () => {
 
   test('renders gallery section', () => {
     renderWithRouter(<Home />);
-    expect(screen.getByText(/Explore Our Hotel/i)).toBeInTheDocument();
+    expect(screen.getByText(/Explore Our Anasuya Datta/i)).toBeInTheDocument();
   });
 
   test('renders room info section', () => {

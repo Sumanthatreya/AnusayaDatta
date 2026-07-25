@@ -57,21 +57,21 @@ function Contact() {
                   <span className="contact-icon">📍</span>
                   <div>
                     <h4>Address</h4>
-                    <p>123 Hotel Street, City Center<br />New Delhi, India 110001</p>
+                    <p>Shri Anasuya Datta Lodge, Ghangapur<br />Karnataka, India</p>
                   </div>
                 </div>
                 <div className="contact-item">
                   <span className="contact-icon">📞</span>
                   <div>
                     <h4>Phone</h4>
-                    <p>+91 98765 43210<br />+91 11 2345 6789</p>
+                    <p>+91 9036838482<br />+91 11 2345 6789</p>
                   </div>
                 </div>
                 <div className="contact-item">
                   <span className="contact-icon">✉️</span>
                   <div>
                     <h4>Email</h4>
-                    <p>info@grandhotel.com<br />reservations@grandhotel.com</p>
+                    <p>newanusayadattalodge@gmail.com<br />newanusayadattalodge@gmail.com</p>
                   </div>
                 </div>
                 <div className="contact-item">

@@ -18,7 +18,7 @@ class HealthCheckView(View):
     """Simple health check endpoint for container orchestration"""
     
     def get(self, request):
-        return JsonResponse({'status': 'healthy', 'service': 'hotel-backend'})
+        return JsonResponse({'status': 'healthy', 'service': 'anusuyadatta-backend'})
 
 
 # ==================== Authentication Views ====================
@@ -695,7 +695,7 @@ class ContactMessageView(View):
             message=message
         )
         
-        # Send email notification to hotel staff
+        # Send email notification to anusuyadatta staff
         try:
             email_subject = f"New Contact Message: {subject}"
             email_body = f"""
@@ -709,13 +709,13 @@ Message:
 {message}
 
 ---
-This message was sent via the Grand Hotel website contact form.
+This message was sent via the Anusaya Datta website contact form.
 """
             send_mail(
                 email_subject,
                 email_body,
                 settings.EMAIL_HOST_USER,
-                [settings.EMAIL_HOST_USER],  # Send to hotel email
+                [settings.EMAIL_HOST_USER],  # Send to anusuyadatta email
                 fail_silently=True,
             )
         except Exception as e:

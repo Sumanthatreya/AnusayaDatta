@@ -1,26 +1,26 @@
 {% extends 'base.html' %}
 
-{% block title %}Hotels - Hotel Management{% endblock %}
+{% block title %}Anusuyadattas - Anusuyadatta Management{% endblock %}
 
 {% block content %}
 <div class="card">
-    <h2>🏨 All Hotels</h2>
-    {% if hotels %}
+    <h2>🏨 All Anusuyadattas</h2>
+    {% if anusuyadattas %}
     <div class="room-grid">
-        {% for hotel in hotels %}
+        {% for anusuyadatta in anusuyadattas %}
         <div class="room-card">
-            <h3>{{ hotel.name }}</h3>
-            <p>📍 {{ hotel.address }}</p>
-            {% if hotel.phone %}
-            <p>📞 {{ hotel.phone }}</p>
+            <h3>{{ anusuyadatta.name }}</h3>
+            <p>📍 {{ anusuyadatta.address }}</p>
+            {% if anusuyadatta.phone %}
+            <p>📞 {{ anusuyadatta.phone }}</p>
             {% endif %}
-            {% if hotel.email %}
-            <p>📧 {{ hotel.email }}</p>
+            {% if anusuyadatta.email %}
+            <p>📧 {{ anusuyadatta.email }}</p>
             {% endif %}
             <p style="margin-top: 10px;">
-                <strong>Total Rooms:</strong> {{ hotel.rooms.count }}
+                <strong>Total Rooms:</strong> {{ anusuyadatta.rooms.count }}
             </p>
-            <a href="{% url 'hotel-detail' hotel.id %}" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">
+            <a href="{% url 'anusuyadatta-detail' anusuyadatta.id %}" class="btn btn-primary" style="margin-top: 10px; display: block; text-align: center;">
                 View Details
             </a>
         </div>
@@ -28,7 +28,7 @@
     </div>
     {% else %}
     <div class="alert alert-info">
-        <strong>No hotels found.</strong> Add hotels through the <a href="/admin/">admin panel</a> to get started.
+        <strong>No anusuyadattas found.</strong> Add anusuyadattas through the <a href="/admin/">admin panel</a> to get started.
     </div>
     {% endif %}
 </div>

@@ -11,7 +11,7 @@ function Header({ user }) {
     <header className="header">
       <div className="header-container">
         <div className="logo">
-          <Link to="/"><h1>Hotel</h1></Link>
+          <Link to="/"><h1>Anasuya Datta</h1></Link>
         </div>
         <nav className="nav-menu">
           <ul>

@@ -9,7 +9,7 @@ version: '3.8'
 services:
   backend:
     build: ./backend/backend
-    container_name: hotel-backend
+    container_name: anusuyadatta-backend
     volumes:
       - sqlite_data:/app
     restart: always
@@ -20,11 +20,11 @@ services:
       retries: 3
       start_period: 40s
     networks:
-      - hotel-internal
+      - anusuyadatta-internal
 
   frontend:
     build: ./frontend
-    container_name: hotel-frontend
+    container_name: anusuyadatta-frontend
     ports:
       - "80:80"
     depends_on:
@@ -32,11 +32,11 @@ services:
         condition: service_healthy
     restart: always
     networks:
-      - hotel-internal
+      - anusuyadatta-internal
 
 volumes:
   sqlite_data:
 
 networks:
-  hotel-internal:
-    name: hotel-network
+  anusuyadatta-internal:
+    name: anusuyadatta-network

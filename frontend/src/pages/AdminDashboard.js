@@ -386,7 +386,7 @@ function AdminDashboard({ user, onLogout }) {
 
           {activeTab === "settings" && (
             <div className="settings-container">
-              <h2>Hotel Settings</h2>
+              <h2>Anusuyadatta Settings</h2>
               
               <div className="settings-card">
                 <h3>💰 Bulk Pricing Update</h3>

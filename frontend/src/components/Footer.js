@@ -6,14 +6,8 @@ function Footer() {
     <footer className="footer">
       <div className="footer-container">
         <div className="footer-section">
-          <h3>🏨 Grand Hotel</h3>
+          <h3>Anasuya Datta</h3>
           <p>Experience luxury and comfort at its finest. Your perfect getaway awaits.</p>
-          <div className="social-links">
-            <a href="#" aria-label="Facebook">📘</a>
-            <a href="#" aria-label="Twitter">🐦</a>
-            <a href="#" aria-label="Instagram">📷</a>
-            <a href="#" aria-label="LinkedIn">💼</a>
-          </div>
         </div>
         
         <div className="footer-section">
@@ -31,24 +25,33 @@ function Footer() {
           <ul>
             <li><a href="#">Room Service</a></li>
             <li><a href="#">Restaurant</a></li>
-            <li><a href="#">Spa & Wellness</a></li>
-            <li><a href="#">Conference Hall</a></li>
+            <li><a href="#">Swimming Pool</a></li>
+              {/* Removed temple mention as it will be added to the About page */}
           </ul>
         </div>
         
         <div className="footer-section">
           <h4>Contact Us</h4>
           <ul className="contact-info">
-            <li>📍 123 Hotel Street, City</li>
-            <li>📞 +91 98765 43210</li>
-            <li>✉️ info@grandhotel.com</li>
+            <li>📍 Shri Anasuya Datta Lodge, Ghangapur</li>
+            <li>📞 +91 9036838482</li>
+            <li>✉️ newanusayadattalodge@gmail.com</li>
             <li>🕐 24/7 Available</li>
           </ul>
+        </div>
+        
+        <div className="footer-section footer-map-section">
+          <h4>Find Us</h4>
+          <div className="footer-map">
+            <div className="map-link">
+              <a href="https://maps.app.goo.gl/GUdiuex8yRp9wBJL9?g_st=aw" target="_blank" rel="noreferrer">View location on Google Maps</a>
+            </div>
+          </div>
         </div>
       </div>
       
       <div className="footer-bottom">
-        <p>&copy; 2026 Grand Hotel. All rights reserved.</p>
+          <p>&copy; 2026 Anasuya Datta. All rights reserved.</p>
       </div>
     </footer>
   );

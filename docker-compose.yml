@@ -3,7 +3,7 @@ version: '3.8'
 services:
   backend:
     build: ./backend/backend
-    container_name: hotel-backend
+    container_name: anusuyadatta-backend
     ports:
       - "8000:8000"
     volumes:
@@ -12,7 +12,7 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: hotel-frontend
+    container_name: anusuyadatta-frontend
     ports:
       - "3000:80"
     depends_on:
@@ -21,4 +21,4 @@ services:
 
 networks:
   default:
-    name: hotel-network
+    name: anusuyadatta-network

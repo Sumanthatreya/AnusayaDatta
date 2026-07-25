@@ -2,7 +2,7 @@ from django.db import models
 
 
 class Room(models.Model):
-    """Hotel rooms - 12 rooms total"""
+    """Anusuyadatta rooms - 12 rooms total"""
 
     SUITE = 'suite'
     CLASSIC = 'classic'

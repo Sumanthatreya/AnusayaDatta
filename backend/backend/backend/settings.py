@@ -148,21 +148,21 @@ EMAIL_USE_TLS = True
 # can't hang request threads forever.
 EMAIL_TIMEOUT = 15
 
-EMAIL_HOST_USER = 'testresort99@gmail.com'
-EMAIL_HOST_PASSWORD = 'eine mgpc ciop awkx'
+EMAIL_HOST_USER = 'newanusayadattalodge@gmail.com'
+EMAIL_HOST_PASSWORD = 'owvp jxkp edyg nkdr'
 
 # Default sender email
-DEFAULT_FROM_EMAIL = 'Grand Hotel <testresort99@gmail.com>'
+DEFAULT_FROM_EMAIL = 'Anusaya Datta <newanusayadattalodge@gmail.com>'
 
 # Staff email to receive booking notifications
-STAFF_NOTIFICATION_EMAIL = 'pratheekbadamane8@gmail.com'
+STAFF_NOTIFICATION_EMAIL = 'newanusayadattalodge@gmail.com'
 
 # ==================== RAZORPAY SETTINGS ====================
 # Get these from https://dashboard.razorpay.com/app/keys
 # Use Test keys for development, Live keys for production
 
-RAZORPAY_KEY_ID = 'rzp_test_T6b80A241NxREI'
-RAZORPAY_KEY_SECRET = '8zxKFOLomTO9K5e5jj7Pahbw'
+RAZORPAY_KEY_ID = 'rzp_live_THIVQRnEZiOJoQ'
+RAZORPAY_KEY_SECRET = 'WJxwAcSUZm3gUM95rKnV5rX0'
 
 # Set to False in production
-RAZORPAY_TEST_MODE = True
+RAZORPAY_TEST_MODE = False

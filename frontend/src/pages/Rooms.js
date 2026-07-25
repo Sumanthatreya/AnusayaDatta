@@ -30,7 +30,7 @@ function Rooms() {
       capacity: 4,
       defaultPrice: 4000,
       desc: 'Spacious Executive room with premium amenities, AC, WiFi & TV.',
-      img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80',
+      img: '/images/IMG_2039.PNG',
     },
     {
       type: 'suite',
@@ -39,7 +39,7 @@ function Rooms() {
       capacity: 2,
       defaultPrice: 3500,
       desc: 'Premium suite room with luxurious furnishings, AC, attached bath, WiFi & TV.',
-      img: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80',
+      img: '/images/IMG_2038.PNG',
     },
     {
       type: 'classic',
@@ -48,7 +48,7 @@ function Rooms() {
       capacity: 2,
       defaultPrice: 2500,
       desc: 'Comfortable Classic room with AC, attached bathroom, WiFi & TV.',
-      img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&q=80',
+      img: '/images/pool.PNG',
     },
   ];
 
@@ -57,7 +57,7 @@ function Rooms() {
     type: 'executive_family',
     icon: '👨‍👩‍👧‍👦',
     desc: 'Executive Family room ideal for families, AC, WiFi & TV.',
-    img: 'https://images.unsplash.com/photo-1631049552057-403cdb8f0658?w=600&q=80',
+    img: '/images/main_background.PNG',
   };
 
   // Get room data from API response
@@ -118,7 +118,6 @@ function Rooms() {
               const r = getRoomType(card.type);
               return (
                 <div className="room-card" key={card.type}>
-                  <img src={card.img} alt={card.label} />
                   <div className="room-card-body">
                     <h3>{card.icon} {card.label}</h3>
                     <div className="room-meta">
@@ -143,9 +142,8 @@ function Rooms() {
             {/* Executive Family Room Variants */}
             {execFamilyVariants.map((variant) => (
               <div className="room-card executive-family-variant" key={`executive_family_${variant.capacity}`}>
-                <img src={EXEC_FAMILY_BASE.img} alt={`Executive Family ${variant.capacity} Guests`} />
                 <div className="room-card-body">
-                  <h3>{EXEC_FAMILY_BASE.icon} Executive Family Room</h3>
+                  <h3>{EXEC_FAMILY_BASE.icon} Executive Family Room — {variant.capacity} Guests</h3>
                   <div className="room-meta">
                     <span className="capacity-badge highlight">👥 {variant.capacity} Guests</span>
                   </div>
