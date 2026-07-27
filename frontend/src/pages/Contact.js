@@ -71,7 +71,7 @@ function Contact() {
                   <span className="contact-icon">✉️</span>
                   <div>
                     <h4>Email</h4>
-                    <p>newanusayadattalodge@gmail.com<br />newanusayadattalodge@gmail.com</p>
+                    <p>newanusayadattalodge@gmail.com</p>
                   </div>
                 </div>
                 <div className="contact-item">
